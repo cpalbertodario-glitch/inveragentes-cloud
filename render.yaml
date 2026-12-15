@@ -1,0 +1,29 @@
+# Blueprint opcional para desplegar todo en Render.com
+# Nota: para base de datos gratuita permanente (sin vencimiento a los 30 días),
+# recomendamos usar Neon.tech o Supabase en DATABASE_URL y Vercel para el frontend.
+services:
+  - type: web
+    name: inveragentes-api
+    runtime: docker
+    rootDir: backend
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: DEFAULT_START_DATE
+        value: "2025-04-01"
+      - key: DEFAULT_END_DATE
+        value: "2026-12-01"
+      - key: ANNUAL_RISK_FREE_RATE
+        value: "0.15"
+      - key: MONTHLY_RISK_FREE_RATE
+        value: "0.02"
+      - key: BIWEEKLY_INTERVAL_DAYS
+        value: "15"
+      - key: CRON_SECRET
+        generateValue: true
+      - key: CORS_ORIGINS
+        value: "*"
+      - key: GEMINI_API_KEY
+        sync: false

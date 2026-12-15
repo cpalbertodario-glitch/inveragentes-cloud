@@ -1,0 +1,17 @@
+name: Actualización Quincenal Multi-Agente (Cada 15 días)
+
+on:
+  schedule:
+    # Se ejecuta el día 1 y el día 16 de cada mes a las 23:30 UTC (tras el cierre de NYSE/NASDAQ y BMV)
+    - cron: "30 23 1,16 * *"
+  workflow_dispatch:
+
+jobs:
+  trigger-biweekly-agents:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Disparar Agentes en la Nube
+        run: |
+          curl -f -X POST "${{ secrets.API_BASE_URL }}/api/agents/run-scheduled" \
+            -H "X-Cron-Secret: ${{ secrets.CRON_SECRET }}" \
+            -H "Content-Type: application/json"

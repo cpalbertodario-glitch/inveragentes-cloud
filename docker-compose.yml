@@ -1,0 +1,44 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: inveragentes
+      POSTGRES_PASSWORD: inveragentes_dev_password
+      POSTGRES_DB: inveragentes
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    depends_on:
+      - db
+    environment:
+      DATABASE_URL: postgresql://inveragentes:inveragentes_dev_password@db:5432/inveragentes
+      CORS_ORIGINS: "*"
+      DEFAULT_START_DATE: "2025-04-01"
+      DEFAULT_END_DATE: "2026-12-01"
+      ANNUAL_RISK_FREE_RATE: "0.15"
+      MONTHLY_RISK_FREE_RATE: "0.02"
+      BIWEEKLY_INTERVAL_DAYS: "15"
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      CRON_SECRET: ${CRON_SECRET:-dev-cron-secret}
+    ports:
+      - "8000:8000"
+
+  frontend:
+    build: ./frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    environment:
+      BACKEND_URL: http://backend:8000
+    ports:
+      - "3000:3000"
+
+volumes:
+  pgdata:

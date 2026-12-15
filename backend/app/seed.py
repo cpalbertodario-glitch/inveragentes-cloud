@@ -1,0 +1,190 @@
+from __future__ import annotations
+
+from sqlalchemy.orm import Session
+
+from app.models import Ticker
+
+INITIAL_TICKERS: list[dict[str, str]] = [
+    {
+        "symbol": "TM",
+        "name": "TOYOTA MOTOR CORPORATION",
+        "exchange": "XNYS:TM",
+        "yf_symbol": "TM",
+        "yf_fallbacks": "",
+        "market": "US",
+        "currency": "USD",
+        "sector": "Automotriz",
+    },
+    {
+        "symbol": "RIVN",
+        "name": "RIVIAN AUTOMOTIVE, INC.",
+        "exchange": "XNAS:RIVN",
+        "yf_symbol": "RIVN",
+        "yf_fallbacks": "",
+        "market": "US",
+        "currency": "USD",
+        "sector": "Automotriz EV",
+    },
+    {
+        "symbol": "RACE",
+        "name": "Ferrari N.V.",
+        "exchange": "XNYS:RACE",
+        "yf_symbol": "RACE",
+        "yf_fallbacks": "",
+        "market": "US",
+        "currency": "USD",
+        "sector": "Lujo / Automotriz",
+    },
+    {
+        "symbol": "BBVA",
+        "name": "Banco Bilbao Vizcaya Argentaria, S.A.",
+        "exchange": "XMEX:BBVA*",
+        "yf_symbol": "BBVA.MX",
+        "yf_fallbacks": "BBVA*.MX,BBVA",
+        "market": "MX",
+        "currency": "MXN",
+        "sector": "Financiero",
+    },
+    {
+        "symbol": "BBAJIOO",
+        "name": "Banco del Bajío S.A., Institución de Banca Múltiple",
+        "exchange": "XMEX:BBAJIOO",
+        "yf_symbol": "BBAJIOO.MX",
+        "yf_fallbacks": "",
+        "market": "MX",
+        "currency": "MXN",
+        "sector": "Financiero",
+    },
+    {
+        "symbol": "BLK",
+        "name": "BLACKROCK, INC.",
+        "exchange": "XNYS:BLK",
+        "yf_symbol": "BLK",
+        "yf_fallbacks": "",
+        "market": "US",
+        "currency": "USD",
+        "sector": "Gestión de Activos",
+    },
+    {
+        "symbol": "CAT",
+        "name": "CATERPILLAR INC.",
+        "exchange": "XNYS:CAT",
+        "yf_symbol": "CAT",
+        "yf_fallbacks": "",
+        "market": "US",
+        "currency": "USD",
+        "sector": "Industrial",
+    },
+    {
+        "symbol": "GMEXICOB",
+        "name": "Grupo México, S.A.B. de C.V.",
+        "exchange": "XMEX:GMEXICOB",
+        "yf_symbol": "GMEXICOB.MX",
+        "yf_fallbacks": "",
+        "market": "MX",
+        "currency": "MXN",
+        "sector": "Minería / Infraestructura",
+    },
+    {
+        "symbol": "CEMEX",
+        "name": "Cemex, S.A.B. de C.V.",
+        "exchange": "XMEX:CEMEXCPO",
+        "yf_symbol": "CEMEXCPO.MX",
+        "yf_fallbacks": "CX",
+        "market": "MX",
+        "currency": "MXN",
+        "sector": "Materiales",
+    },
+    {
+        "symbol": "AAPL",
+        "name": "APPLE INC.",
+        "exchange": "XNAS:AAPL",
+        "yf_symbol": "AAPL",
+        "yf_fallbacks": "",
+        "market": "US",
+        "currency": "USD",
+        "sector": "Tecnología",
+    },
+    {
+        "symbol": "MSFT",
+        "name": "MICROSOFT CORPORATION",
+        "exchange": "XNAS:MSFT",
+        "yf_symbol": "MSFT",
+        "yf_fallbacks": "",
+        "market": "US",
+        "currency": "USD",
+        "sector": "Tecnología",
+    },
+    {
+        "symbol": "FTNT",
+        "name": "FORTINET, INC.",
+        "exchange": "XNAS:FTNT",
+        "yf_symbol": "FTNT",
+        "yf_fallbacks": "",
+        "market": "US",
+        "currency": "USD",
+        "sector": "Ciberseguridad",
+    },
+    {
+        "symbol": "BRKR",
+        "name": "BRUKER CORPORATION",
+        "exchange": "XNAS:BRKR",
+        "yf_symbol": "BRKR",
+        "yf_fallbacks": "",
+        "market": "US",
+        "currency": "USD",
+        "sector": "Salud / Biotecnología",
+    },
+    {
+        "symbol": "EPD",
+        "name": "ENTERPRISE PRODUCTS PARTNERS UNT",
+        "exchange": "XNYS:EPD",
+        "yf_symbol": "EPD",
+        "yf_fallbacks": "",
+        "market": "US",
+        "currency": "USD",
+        "sector": "Energía / Midstream",
+    },
+    {
+        "symbol": "CLH",
+        "name": "CLEAN HARBORS, INC.",
+        "exchange": "XNYS:CLH",
+        "yf_symbol": "CLH",
+        "yf_fallbacks": "",
+        "market": "US",
+        "currency": "USD",
+        "sector": "Servicios Ambientales",
+    },
+    {
+        "symbol": "XRAY",
+        "name": "DENTSPLY SIRONA INC.",
+        "exchange": "XNAS:XRAY",
+        "yf_symbol": "XRAY",
+        "yf_fallbacks": "",
+        "market": "US",
+        "currency": "USD",
+        "sector": "Salud / Dental",
+    },
+    {
+        "symbol": "TBBB",
+        "name": "BBB FOODS INC.",
+        "exchange": "XNYS:TBBB",
+        "yf_symbol": "TBBB",
+        "yf_fallbacks": "",
+        "market": "US",
+        "currency": "USD",
+        "sector": "Consumo / Retail",
+    },
+]
+
+
+def seed_initial_tickers(db: Session) -> int:
+    existing = {row[0] for row in db.query(Ticker.symbol).all()}
+    added = 0
+    for item in INITIAL_TICKERS:
+        if item["symbol"] not in existing:
+            db.add(Ticker(**item))
+            added += 1
+    if added:
+        db.commit()
+    return added
